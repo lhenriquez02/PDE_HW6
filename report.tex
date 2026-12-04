@@ -105,7 +105,8 @@ where $S$ and $M$ are the sparse global stiffness and mass matrices, respectivel
                &= \int _{sphere} \nabla _{sphere} \psi _{i} \cdot \nabla_{sphere} 1 dA \\
   &= 0
 \end{align*}
-Hence, in order to solve this system, we instead look for a solution to
+So we can conclude that $\mathbf{1}$ is in the kernel of $S$. In fact, any vector of constants lies in the kernel of $S$ by the same computation. Since $S$ has a non trivial kernel, it is singular.
+Hence, in order to solve this system in matlab, we instead look for a solution to
 \begin{align*}
   (S+\epsilon I)u = Mf
 \end{align*}
@@ -144,8 +145,10 @@ As expected, we see that under successive mesh refinement, the error scales with
 \section{Eigenvectors of the Discrete Laplacian}
 % --------------------------------------------------
 
-\begin{thebibliography}{3}
 
-\end{thebibliography}
+% --------------------------------------------------
+\section{AI Use Disclosure}
+% --------------------------------------------------
+
 
 \end{document}
