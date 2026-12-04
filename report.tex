@@ -142,13 +142,61 @@ As expected, we see that under successive mesh refinement, the error scales with
 
 
 % --------------------------------------------------
-\section{Eigenvectors of the Discrete Laplacian}
+\section{Eigenvectors of the Discrete Laplace-Beltrami Operator}
 % --------------------------------------------------
 
+We now turn our attention to computing the eigenvectors of the discrete Laplacian. Recall the continuous eigenvalue problem:
+\begin{align*}
+- \Delta _{sphere}u = \lambda u
+\end{align*}
 
+We multiply by a test function as above and integrate. After integrating by parts and recognizing the boundary term vanishes, we get
+\begin{align*}
+\int _{sphere} \nabla _{sphere} u \cdot \nabla _{sphere} \phi  dA = \lambda \int _{sphere} u \phi dA
+\end{align*}
+After approximating $u$ in terms of the linear hat functions (as above) and taking out test function to be the linear hat functions themselves, we obtain:
+\begin{align*}
+\sum _{j} \int _{sphere} \nabla_{sphere} \psi _{j} \cdot \nabla _{sphere} \psi _{i} dA u_{j} = \lambda \sum _{j} \int _{sphere} \psi _{j}\psi _{i} dA u_{j}
+\end{align*}
+
+Hence, our eigenvalue problem becomes
+\begin{align*}
+Su = \lambda M u
+\end{align*}
+
+which can be solved with matlab directly. Implementing a script to extract the eigenpairs, and plotting them, we get the following:
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Graphics/problem2_eigenfunctions_deformed.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Graphics/problem2_eigenfunctions.pdf}
+  \end{minipage}
+  \caption{Left: the discrete spherical harmonics, visualized as a radial
+    deformation of the unit sphere according to the magnitude of each
+    eigenfunction. Right: the same eigenfunctions displayed on the unit
+    sphere itself. In both images, colors indicate the sign of the
+    eigenfunction.}
+  \label{fig:eigenfunctions}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{Graphics/problem2_convergence.pdf}
+  \caption{Maximum error $|\lambda_h-\lambda|$ within the eigenvalue clusters
+    of degrees $\ell=1,2,3$ under successive mesh refinement;
+    the dashed line indicates second-order convergence, $O(h^2)$.}
+  \label{fig:eigenvalue-convergence}
+\end{figure}
+
+In Figure 2, we provide two visualizations of the first sixteen eigenfunctions of the Laplace Baltrami operator. The left deforms the unit sphere by scaling the vertices of our icosphere radially by the normalized magnitude of each eigenfunction, representing the sign with the color. The right represents the eigenfunctions strictly by color. We see that numerically computed eigenvalues approximate the expected eigenvalues ($l(l+1)$ for $l=1,2,3$). We also see increasing oscillations as eigenvalues increase as expected of the spherical harmonics. Plotted also is the convergence plot of our eigenvalues, where we see second order convergence.
 % --------------------------------------------------
 \section{AI Use Disclosure}
 % --------------------------------------------------
-
+Opencode agent running GLM 5.3 Flash was used to generate README.md and for generating all plots (including plotting code) in the conventions outlined in the textbook for the class. It was also used to generate the tex template for the report, based on papers published on arxiv. ChatGPT was used to provide background on deriving the weak formulation for the Poisson equation on the surface on unit sphere.
 
 \end{document}
