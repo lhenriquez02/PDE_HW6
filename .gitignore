@@ -1,0 +1,15 @@
+# LaTeX build artifacts
+*.aux
+*.brf
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.blg
+*.bbl
+*.run.xml
+
+# AUCTeX
+.auctex-auto/

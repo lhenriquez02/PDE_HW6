@@ -1,0 +1,151 @@
+\documentclass[12pt]{amsart}
+
+ \footskip =0.7cm
+ \textwidth=15.3cm
+ \textheight=21cm
+ \oddsidemargin=0.5cm
+ \evensidemargin=0.5cm
+\pagestyle{plain}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{indentfirst}
+\usepackage[pagebackref=true]{hyperref}
+
+\renewcommand{\baselinestretch}{1.00}
+
+\numberwithin{equation}{section}
+
+% Center the abstract (amsart's default is a left-hanging indented block).
+% Based on the class definition; only the label placement and justification
+% are changed.
+\makeatletter
+\renewenvironment{abstract}{%
+  \ifx\maketitle\relax
+    \ClassWarning{\@classname}{Abstract should precede
+      \protect\maketitle\space in AMS document classes; reported}%
+  \fi
+  \global\setbox\abstractbox=\vtop \bgroup
+    \normalfont\Small
+    \list{}{\labelwidth\z@
+      \leftmargin3pc \rightmargin\leftmargin
+      \listparindent\normalparindent \itemindent\z@
+      \parsep\z@ \@plus\p@
+      \let\fullwidthdisplay\relax
+    }%
+    \item[]\centering
+    {\scshape\abstractname.}\par\smallskip
+}{%
+  \endlist\egroup
+  \ifx\@setabstract\relax \@setabstracta \fi
+}
+\makeatother
+
+\hypersetup{pdftitle={Finite Element Matrices}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\grad}{\nabla}
+\newcommand{\lap}{\Delta}
+\newcommand{\uvec}{\bm{u}}
+
+\title{Finite Element Methods\\
+\small\mdseries Assembling and Solving PDEs on Triangular Meshes}
+
+\author{Luciano Henriquez}
+
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+We solve the Poisson equation on the surface of a unit sphere using the finite element method.
+\end{abstract}
+
+\maketitle
+
+% --------------------------------------------------
+\section{Introduction}
+% --------------------------------------------------
+The finite element method is a numerical technique that allows us to solve differential equations on complex domains, such as on spheres, by breaking down the domain into several small pieces (finite elements), approximating the behavior on each piece, and then assembling the pieces into a large system of equations that can subsequently be solved with Matlab. In particular, the solutions are approximated in a finite-dimensional space of piecewise polynomial functions.
+
+In this assignment, we implement the finite element method using piecewise linear basis functions (linear hat functions) on triangular meshes which approximate a sphere. We find a weak formulation for the Poisson equation on the unit sphere, then use the geometry of the triangular meshes to construct local mass and stiffness matrices which approximate the mass and stiffness operators in the weak formulation. The local mass and stiffness matrices are then assembled into global sparse matrices. The resulting equation can be solved with Matlab. We then validate our implementation by solving the Poisson equation on the surface of a unit sphere with a known solution. Finally, we conduct a convergence study to verify the expected second-order accuracy in the $L^2$ norm under successive mesh refinement.
+% --------------------------------------------------
+\section{Weak Formulation}
+% --------------------------------------------------
+We consider the equation:
+\begin{align*}
+  \Delta _{sphere}u =f
+\end{align*}
+We multiply by a test function $\phi $ and integrate over the surface. After integrating by parts and recognizing that the boundary term vanishes, we get the weak formulation:
+\begin{align*}
+  \int _{sphere} \Delta _{sphere}u \cdot \phi dA = - \int _{sphere}f\phi dA
+\end{align*}
+
+We can then introduce the approximation:
+\begin{align*}
+u_{h}(x) = \sum _{i=1}^N u_{i} \psi _{i} (x)
+\end{align*}
+where $N$ is the number of vertices in the approximation of the sphere, and $\psi_{i}(x)$ are linear hat functions. Therefore, our weak formulation becomes:
+\begin{align*}
+  \sum _{j} \left(\int_{sphere} \nabla _{sphere}\psi_{j} \cdot \nabla _{sphere}\psi_{i}dA\right)u_{j} = - \sum _{j} \left(\int_{sphere}\psi_{j} \psi_{i}dA\right)f_{j}
+\end{align*}
+
+We wish to approximate the terms in the parentheses. We do so by constructing the local stiffness and mass matrices as outlined in the assignment instructions. We then assemble the global stiffness and mass matrices to yield
+\begin{align*}
+  Su = -Mf
+\end{align*}
+where $S$ and $M$ are the sparse global stiffness and mass matrices, respectively. Unfortunately, $S$ is a singular matrix. This can be seen by considering the vector of all $1$'s, and applying $S$ to it. Since the linear hat functions actually form a partition of unity, we see:
+\begin{align*}
+  S \mathbf{1} &= \int _{sphere} \nabla _{sphere} \psi _{i} \cdot \nabla _{sphere} \sum _{j=1}^N \psi _{j} dA \\
+               &= \int _{sphere} \nabla _{sphere} \psi _{i} \cdot \nabla_{sphere} 1 dA \\
+  &= 0
+\end{align*}
+Hence, in order to solve this system, we instead look for a solution to
+\begin{align*}
+  (S+\epsilon I)u = Mf
+\end{align*}
+where $\epsilon $ is small.
+
+% --------------------------------------------------
+\section{Convergence Study}
+% --------------------------------------------------
+Implementing the above in Matlab with
+\begin{align*}
+ f= -2\cos \theta
+\end{align*}
+we observe the convergence of the $L^2$ error under successive mesh refinement shown in Figure~\ref{fig:convergence}.
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Graphics/problem1_convergence.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{Graphics/problem1_deformed.pdf}
+  \end{minipage}
+  \caption{Left: $L^2$ error $\|u_{\mathrm{exact}}-u_h\|_{L^2}$;
+    the dashed line indicates second-order convergence, $O(h^2)$.
+    Right: the numerical solution $u_h$ visualized as a radial deformation
+    of the unit sphere.}
+  \label{fig:convergence}
+\end{figure}
+
+As expected, we see that under successive mesh refinement, the error scales with $\mathcal{O}(h^2)$. We also present the solution as a radial visualization of the solution to the Poisson equation on the sphere. Vertices on the original sphere are displaced radially according to the magnitude of the solution at the vertex. The colors indicated the sign of the solution.
+
+
+% --------------------------------------------------
+\section{Eigenvectors of the Discrete Laplacian}
+% --------------------------------------------------
+
+\begin{thebibliography}{3}
+
+\end{thebibliography}
+
+\end{document}
